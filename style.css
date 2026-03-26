@@ -1,0 +1,73 @@
+body{
+  background: linear-gradient(135deg, #0f2a7c, #159983);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Glass Effect Card */
+.card{
+  border: none;
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+  background: rgba(255,255,255,0.9);
+  transition: 0.3s ease-in-out;
+}
+
+.card:hover{
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* Form Inputs */
+.form-control{
+  border-radius: 8px;
+  padding: 10px;
+  transition: 0.3s;
+}
+
+.form-control:focus{
+  border-color: #4e73df;
+  box-shadow: 0 0 8px rgba(78,115,223,0.5);
+}
+
+/* Buttons */
+.btn-primary{
+  background-color: #4e73df;
+  border: none;
+  border-radius: 8px;
+}
+
+.btn-primary:hover{
+  background-color: #2e59d9;
+}
+
+.btn-success{
+  border-radius: 8px;
+}
+
+.btn-danger{
+  border-radius: 8px;
+}
+
+/* Title */
+#formTitle{
+  font-weight: bold;
+  color: #333;
+}
+
+/* Links */
+a{
+  text-decoration: none;
+  font-weight: 500;
+}
+
+a:hover{
+  text-decoration: underline;
+}
+
+/* Dashboard */
+#dashboard h3{
+  color: #8dc5b0;
+}

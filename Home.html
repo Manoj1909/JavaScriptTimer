@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Home</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+.container{
+  text-align:center;
+  margin-top:20px;
+}
+</style>
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+<h1>Welcome <span id="username"></span> 🎉 </h1>
+<button class="btn btn-danger" onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+<h1 id="displayTime">00:00:00</h1>
+
+<button onclick="watchStart()">Start</button>
+<button onclick="watchPause()">Pause</button>
+<button onclick="watchStop()">Stop</button>
+
+<br><br>
+
+<h4 id="totalBox" style="display:none;">
+  Total Time : <span id="result">00:00:00</span>
+</h4>
+</div>
+
+<script>
+
+let startTime;
+let timer;
+let totalSeconds = 0;
+
+let user;
+
+let elapsed = 0;
+
+//Load on page
+
+window.onload = function(){
+
+  user = localStorage.getItem("loggedUser");
+
+  if(!user){
+    window.location.href = "Task1.html";
+  }
+
+  document.getElementById("username").innerHTML = user;
+
+  // total load
+  let savedTotal = localStorage.getItem("total_"+user);
+  if(savedTotal){
+    totalSeconds = parseInt(savedTotal);
+    updateTotalDisplay();
+  }
+  
+
+  // restore paused time
+  let savedElapsed = localStorage.getItem("elapsed_"+user);
+  if(savedElapsed){
+    elapsed = parseInt(savedElapsed);
+
+    let h = Math.floor(elapsed/3600);
+    let m = Math.floor((elapsed%3600)/60);
+    let s = elapsed%60;
+
+    document.getElementById("displayTime").innerHTML =
+    (h<10?"0"+h:h)+":"+(m<10?"0"+m:m)+":"+(s<10?"0"+s:s);
+  }
+
+  // auto resume
+  let running = localStorage.getItem("running_"+user);
+  let savedStart = localStorage.getItem("start_"+user);
+
+  if(running === "true" && savedStart){
+    startTime = new Date(parseInt(savedStart));
+    timer = setInterval(updateLive,1000);
+  }
+}
+
+// live timer
+
+function updateLive(){
+
+  let now = new Date();
+  let diff = Math.floor((now - startTime)/1000);
+
+  elapsed = diff; //  store elapsed
+
+  // save paused time also
+  localStorage.setItem("elapsed_"+user, elapsed);
+
+  let h = Math.floor(diff/3600);
+  let m = Math.floor((diff%3600)/60);
+  let s = diff%60;
+
+  document.getElementById("displayTime").innerHTML =
+  (h<10?"0"+h:h)+":"+(m<10?"0"+m:m)+":"+(s<10?"0"+s:s);
+}
+
+
+function updateTotalDisplay(){
+
+let h = Math.floor(totalSeconds/3600);
+let m = Math.floor((totalSeconds%3600)/60);
+let s = totalSeconds%60;
+
+document.getElementById("result").innerHTML =
+(h<10?"0"+h:h)+":"+(m<10?"0"+m:m)+":"+(s<10?"0"+s:s);
+
+}
+
+
+// function watchStart(){
+
+function watchStart(){
+
+  if(timer) return;
+
+  let savedElapsed = localStorage.getItem("elapsed_"+user);
+
+  if(savedElapsed){
+    elapsed = parseInt(savedElapsed);
+  }
+
+  startTime = new Date(new Date().getTime() - (elapsed * 1000));
+
+  localStorage.setItem("start_"+user, startTime.getTime());
+  localStorage.setItem("running_"+user, "true");
+
+  timer = setInterval(updateLive,1000);
+}
+
+// Paush
+
+function watchPause(){
+
+  if(!startTime) return;
+
+  clearInterval(timer);
+  timer = null;
+
+    startTime = null;
+  elapsed = 0;
+
+  // elapsed save pannum
+  localStorage.setItem("elapsed_"+user, elapsed);
+
+  // start remove pannakoodadhu (optional remove ok)
+  localStorage.removeItem("running_"+user);
+}
+//stop
+
+
+function watchStop(){
+
+  if(startTime){
+    totalSeconds += elapsed;
+  }
+
+  clearInterval(timer);
+  timer = null;
+
+  startTime = null;
+  elapsed = 0;
+
+  localStorage.setItem("total_"+user, totalSeconds);
+
+  updateTotalDisplay();
+
+  // SHOW total only now
+  document.getElementById("totalBox").style.display = "block";
+
+  document.getElementById("displayTime").innerHTML = "00:00:00";
+
+  localStorage.removeItem("running_"+user);
+  localStorage.removeItem("start_"+user);
+  localStorage.removeItem("elapsed_"+user);
+}
+// Logout
+function logout(){
+
+localStorage.removeItem("loggedUser");
+window.location.href = "Task1.html";
+
+}
+
+</script>
+
+</body>
+</html>
